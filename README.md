@@ -35,6 +35,8 @@ Todo el texto sale de la web actual; no hay cifras ni clientes inventados. Hay u
 
 ## Pasar a producción: hosting de Arsys (decidido el 20/10/2026)
 
+**Publicada el 03/12/2026 en https://www.twinsoldecor.com** (DNS en Arsys desde ese día, SSL de Arsys, textos provisionales en los huecos del cliente marcados en los comentarios del HTML). Lo que sigue describe cómo se hizo y cómo se actualiza.
+
 La empresa ya paga en Arsys un **Hosting Avanzado Linux** para `twinsoldecor.com` (Apache + PHP, sFTP, SSL incluido) junto con el dominio y el correo, así que la web definitiva (`nave/`) se sirve desde ahí: sin coste nuevo, sin servidor a nombre del desarrollador y con el formulario entregando el correo desde el propio hosting. Ese hosting aloja también el buzón `info@`: **no se cancela nunca**.
 
 ```bash
