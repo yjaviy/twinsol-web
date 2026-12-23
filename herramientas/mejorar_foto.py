@@ -9,8 +9,10 @@ import statistics
 import numpy as np
 from PIL import Image, ImageFilter
 
-R = 'C:/Users/JaviJ/Documents/twinsol-web/'
-S = 'C:/Users/JaviJ/AppData/Local/Temp/claude/C--Users-JaviJ-Documents-liquidaciones-asotrans/4075cc51-ffed-45dc-a682-42ae67bd5ae0/scratchpad/'
+import os
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace('\\', '/') + '/'
+S = R + '.notas/capturas/hero/'
+os.makedirs(S, exist_ok=True)
 
 a = Image.open(R + '.notas/originales/industria-aeronautica-original.jpg').convert('RGB')
 caja = (176, 114, 205, 151)

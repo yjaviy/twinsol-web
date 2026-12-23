@@ -130,6 +130,11 @@ def empaquetar(dest, forzar_https):
         copiar_arbol(os.path.join(RAIZ, carpeta), os.path.join(dest, carpeta))
     for f in ("favicon.svg", "apple-touch-icon.png", "icon-512.png"):
         shutil.copy2(os.path.join(RAIZ, f), os.path.join(dest, f))
+    # imágenes: solo las que usa la página (las demás son de otras propuestas y algunas llevan marcas en el nombre)
+    usadas_img = set(re.findall(r'img/([A-Za-z0-9_.-]+)', leer(os.path.join(dest, "index.html"))))
+    for f in os.listdir(os.path.join(dest, "img")):
+        if f not in usadas_img:
+            os.remove(os.path.join(dest, "img", f))
     # fuentes: solo las de Nave
     for f in os.listdir(os.path.join(dest, "fonts")):
         if f.endswith(".css") and f != "nave.css":
@@ -197,7 +202,7 @@ def listar(carpeta=None):
     sftp.close(); t.close()
 
 
-def subir(dest, carpeta=None):
+def subir(dest, carpeta=None, limpiar=False):
     t, sftp, remoto = conectar(carpeta)
     n = 0
     for base, carpetas, ficheros in os.walk(dest):
@@ -210,6 +215,14 @@ def subir(dest, carpeta=None):
         for f in ficheros:
             sftp.put(os.path.join(base, f), rdir + "/" + f)
             n += 1
+    if limpiar:
+        # borra de la carpeta remota de imágenes lo que ya no forma parte de la web (fotos de propuestas antiguas)
+        rimg = remoto.rstrip("/") + "/img"
+        locales = set(os.listdir(os.path.join(dest, "img")))
+        sobran = [f for f in sftp.listdir(rimg) if f not in locales]
+        for f in sobran:
+            sftp.remove(rimg + "/" + f)
+        print(f"Borradas {len(sobran)} imágenes remotas que la web ya no usa: {', '.join(sorted(sobran)) or 'ninguna'}")
     sftp.close(); t.close()
     print(f"Subidos {n} ficheros a {remoto}")
 
@@ -219,6 +232,7 @@ def main():
     ap.add_argument("--http", action="store_true", help="no forzar https (hasta que Arsys emita el SSL)")
     ap.add_argument("--listar", action="store_true", help="solo listar la carpeta remota por sFTP, sin empaquetar ni subir")
     ap.add_argument("--subir", action="store_true", help="subir por sFTP con .notas/arsys.env")
+    ap.add_argument("--limpiar-img", action="store_true", help="con --subir: borra de /img remoto las imágenes que la web ya no usa")
     ap.add_argument("--dir", default=None, help="carpeta remota en lugar de ARSYS_DIR (p. ej. /html/nueva para la previsualización)")
     ap.add_argument("--dest", default=os.path.join(RAIZ, "dist-arsys"))
     a = ap.parse_args()
@@ -227,7 +241,7 @@ def main():
         return
     empaquetar(a.dest, not a.http)
     if a.subir:
-        subir(a.dest, a.dir)
+        subir(a.dest, a.dir, a.limpiar_img)
 
 
 if __name__ == "__main__":
